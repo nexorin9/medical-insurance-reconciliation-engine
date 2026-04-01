@@ -1,0 +1,55 @@
+# Docker 构建排除文件
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# 虚拟环境
+venv/
+.venv/
+env/
+.env
+
+# 测试和缓存
+.pytest_cache/
+.coverage
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# 日志和输出
+logs/
+output/
+*.log
+
+# IDE 和编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Git
+.git/
+.gitignore
+
+# 本地开发文件
+*.md
+!README.md
+!requirements.txt
+
+# 数据文件（运行时挂载）
+data/
+*.csv
+*.xlsx
+*.xls
+
+# 其他
+.dockerignore
+Dockerfile
+*.tmp
+*.temp

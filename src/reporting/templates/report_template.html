@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 头部样式 */
+        .header {
+            background: linear-gradient(135deg, #0066b3 0%, #0099cc 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 102, 179, 0.3);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header .meta {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* 卡片样式 */
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0066b3;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        /* 概览卡片网格 */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .overview-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            border-left: 4px solid #0066b3;
+        }
+
+        .overview-card.success {
+            border-left-color: #28a745;
+        }
+
+        .overview-card.warning {
+            border-left-color: #ffc107;
+        }
+
+        .overview-card.danger {
+            border-left-color: #dc3545;
+        }
+
+        .overview-card.info {
+            border-left-color: #17a2b8;
+        }
+
+        .overview-card .value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .overview-card .label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* 图表网格 */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .chart-container {
+            height: 320px;
+            width: 100%;
+        }
+
+        /* 表格样式 */
+        .table-container {
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 400px;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            min-width: 800px;
+        }
+
+        thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        th {
+            background-color: #0066b3;
+            color: white;
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #e9ecef;
+            white-space: nowrap;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        tbody tr:hover {
+            background-color: #e3f2fd;
+        }
+
+        /* 表格滚动条样式 */
+        .table-container::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        .table-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        /* 标签样式 */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-interface {
+            background-color: #17a2b8;
+            color: white;
+        }
+
+        .badge-platform {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .badge-entry {
+            background-color: #e83e8c;
+            color: white;
+        }
+
+        .badge-unknown {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .badge-high {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .badge-medium {
+            background-color: #ffc107;
+            color: #333;
+        }
+
+        .badge-low {
+            background-color: #28a745;
+            color: white;
+        }
+
+        /* 整改建议卡片 */
+        .suggestion-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 15px;
+        }
+
+        .suggestion-card {
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .suggestion-card.high {
+            border-left-color: #dc3545;
+        }
+
+        .suggestion-card.medium {
+            border-left-color: #ffc107;
+        }
+
+        .suggestion-card.low {
+            border-left-color: #28a745;
+        }
+
+        .suggestion-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .suggestion-category {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .suggestion-detail {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .suggestion-text {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .suggestion-workload {
+            font-size: 13px;
+            color: #888;
+        }
+
+        /* 筛选器样式 */
+        .filter-bar {
+            margin-bottom: 15px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-bar label {
+            font-weight: 600;
+            margin-right: 5px;
+        }
+
+        .filter-bar select, .filter-bar input {
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        /* 页脚 */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 12px;
+            margin-top: 30px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .footer .version {
+            font-weight: 600;
+            color: #0066b3;
+        }
+
+        .footer .generate-info {
+            margin-bottom: 5px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header {
+                padding: 20px 15px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-container {
+                height: 280px;
+            }
+
+            .overview-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .overview-card {
+                padding: 15px;
+            }
+
+            .overview-card .value {
+                font-size: 24px;
+            }
+
+            .suggestion-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            .card-title {
+                font-size: 16px;
+            }
+
+            .filter-bar {
+                padding: 10px;
+            }
+
+            .table-container {
+                max-height: 300px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px 6px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .overview-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 18px;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-bar select,
+            .filter-bar input {
+                width: 100%;
+            }
+        }
+
+        /* 打印友好 */
+        @media print {
+            body {
+                background-color: white;
+                font-size: 12px;
+            }
+
+            .container {
+                max-width: 100%;
+                padding: 10px;
+            }
+
+            .header {
+                background: #0066b3 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                padding: 15px;
+                page-break-after: avoid;
+            }
+
+            .card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+                page-break-inside: avoid;
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+
+            .filter-bar {
+                display: none !important;
+            }
+
+            .table-container {
+                max-height: none;
+                overflow: visible;
+                border: 1px solid #ddd;
+            }
+
+            .chart-container {
+                height: 250px;
+                page-break-inside: avoid;
+            }
+
+            .footer {
+                page-break-before: always;
+                padding: 10px;
+            }
+
+            .overview-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .suggestion-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .badge {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            th {
+                background-color: #0066b3 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>{{ title }}</h1>
+            <div class="meta">
+                <div>生成时间：{{ generated_time }}</div>
+                <div>数据时间范围：{{ data_time_range }}</div>
+            </div>
+        </div>
+
+        <!-- 概览卡片 -->
+        <div class="card">
+            <div class="card-title">数据概览</div>
+            <div class="overview-grid">
+                <div class="overview-card">
+                    <div class="value">{{ total_records }}</div>
+                    <div class="label">总记录数</div>
+                </div>
+                <div class="overview-card success">
+                    <div class="value">{{ exact_match_count }}</div>
+                    <div class="label">完全一致</div>
+                </div>
+                <div class="overview-card warning">
+                    <div class="value">{{ minor_diff_count }}</div>
+                    <div class="label">小额差异</div>
+                </div>
+                <div class="overview-card danger">
+                    <div class="value">{{ major_diff_count }}</div>
+                    <div class="label">大额差异</div>
+                </div>
+                <div class="overview-card info">
+                    <div class="value">{{ record_missing_count }}</div>
+                    <div class="label">记录缺失</div>
+                </div>
+                <div class="overview-card danger">
+                    <div class="value">{{ "%.2f"|format(anomaly_rate) }}%</div>
+                    <div class="label">异常率</div>
+                </div>
+                <div class="overview-card danger">
+                    <div class="value">{{ "%.2f"|format(total_diff_amount) }}</div>
+                    <div class="label">总差异金额（元）</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 差异金额分布 -->
+        <div class="card">
+            <div class="card-title">差异金额分布</div>
+            <div class="overview-grid">
+                <div class="overview-card">
+                    <div class="value">{{ "%.2f"|format(his_insurance_diff) }}</div>
+                    <div class="label">HIS vs 医保平台</div>
+                </div>
+                <div class="overview-card">
+                    <div class="value">{{ "%.2f"|format(his_selfpay_diff) }}</div>
+                    <div class="label">HIS vs 科室自付</div>
+                </div>
+                <div class="overview-card">
+                    <div class="value">{{ "%.2f"|format(insurance_selfpay_diff) }}</div>
+                    <div class="label">医保平台 vs 科室自付</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 可视化图表 -->
+        <div class="card">
+            <div class="card-title">可视化分析</div>
+            <div class="charts-grid">
+                <div class="chart-container" id="pieChart"></div>
+                <div class="chart-container" id="barChart"></div>
+            </div>
+        </div>
+
+        <!-- 多维度统计 -->
+        {% if has_statistics %}
+        <div class="card">
+            <div class="card-title">多维度统计</div>
+            <div class="charts-grid">
+                <div class="chart-container" id="deptChart"></div>
+                <div class="chart-container" id="drgChart"></div>
+            </div>
+        </div>
+
+        <!-- 科室统计明细 -->
+        <div class="card">
+            <div class="card-title">科室统计明细</div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>科室</th>
+                            <th class="text-center">总记录数</th>
+                            <th class="text-center">异常数</th>
+                            <th class="text-center">异常率</th>
+                            <th class="text-right">差异金额（元）</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dept in dept_stats %}
+                        <tr>
+                            <td>{{ dept.department }}</td>
+                            <td class="text-center">{{ dept.total_count }}</td>
+                            <td class="text-center">{{ dept.anomaly_count }}</td>
+                            <td class="text-center">
+                                {% if dept.anomaly_rate < 5 %}
+                                <span class="badge badge-low">{{ "%.2f"|format(dept.anomaly_rate) }}%</span>
+                                {% elif dept.anomaly_rate < 10 %}
+                                <span class="badge badge-medium">{{ "%.2f"|format(dept.anomaly_rate) }}%</span>
+                                {% else %}
+                                <span class="badge badge-high">{{ "%.2f"|format(dept.anomaly_rate) }}%</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-right" style="color: #dc3545">{{ "%.2f"|format(dept.total_diff_amount) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- DRG统计明细 -->
+        <div class="card">
+            <div class="card-title">DRG统计明细</div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>DRG编码</th>
+                            <th class="text-center">总记录数</th>
+                            <th class="text-center">异常数</th>
+                            <th class="text-center">异常率</th>
+                            <th class="text-right">差异金额（元）</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for drg in drg_stats %}
+                        <tr>
+                            <td>{{ drg.drg_code }}</td>
+                            <td class="text-center">{{ drg.total_count }}</td>
+                            <td class="text-center">{{ drg.anomaly_count }}</td>
+                            <td class="text-center">
+                                {% if drg.anomaly_rate < 5 %}
+                                <span class="badge badge-low">{{ "%.2f"|format(drg.anomaly_rate) }}%</span>
+                                {% elif drg.anomaly_rate < 10 %}
+                                <span class="badge badge-medium">{{ "%.2f"|format(drg.anomaly_rate) }}%</span>
+                                {% else %}
+                                <span class="badge badge-high">{{ "%.2f"|format(drg.anomaly_rate) }}%</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-right" style="color: #dc3545">{{ "%.2f"|format(drg.total_diff_amount) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- 归因分析汇总 -->
+        <div class="card">
+            <div class="card-title">归因分析汇总（共 {{ total_anomalies }} 条异常）</div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>归因类型</th>
+                            <th class="text-center">数量</th>
+                            <th class="text-right">差异金额（元）</th>
+                            <th class="text-center">占比</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in attribution_summary_rows %}
+                        <tr>
+                            <td>
+                                <span class="badge" style="background-color: {{ row.color }}">
+                                    {{ row.type }}
+                                </span>
+                            </td>
+                            <td class="text-center">{{ row.count }}</td>
+                            <td class="text-right">{{ "%.2f"|format(row.amount) }}</td>
+                            <td class="text-center">
+                                {% if total_anomalies > 0 %}
+                                {{ "%.1f"|format(row.count / total_anomalies * 100) }}%
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 整改建议 -->
+        {% if rectification_suggestions %}
+        <div class="card">
+            <div class="card-title">整改建议清单</div>
+            <div class="suggestion-grid">
+                {% for suggestion in rectification_suggestions %}
+                <div class="suggestion-card {{ suggestion.priority.lower() }}">
+                    <div class="suggestion-header">
+                        <span class="suggestion-category">{{ suggestion.category }}</span>
+                        <span class="badge badge-{{ suggestion.priority.lower() }}">{{ suggestion.priority }}</span>
+                    </div>
+                    <div class="suggestion-detail">
+                        影响数量：{{ suggestion.count }} 条 | 影响金额：{{ "%.2f"|format(suggestion.amount) }} 元
+                    </div>
+                    <div class="suggestion-text">{{ suggestion.suggestion }}</div>
+                    <div class="suggestion-workload">预计工作量：{{ suggestion.workload }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- 差异明细表 -->
+        <div class="card">
+            <div class="card-title">差异明细（共 {{ diff_details|length }} 条）</div>
+            <div class="filter-bar">
+                <label>归因类型筛选：</label>
+                <select id="attrFilter">
+                    <option value="">全部</option>
+                    <option value="INTERFACE_TRANSLATION_ERROR">接口翻译错误</option>
+                    <option value="PLATFORM_CALC_DIFF">平台计算差异</option>
+                    <option value="DATA_ENTRY_ERROR">录入失误</option>
+                    <option value="UNKNOWN">未知原因</option>
+                </select>
+                <label>差异率筛选：</label>
+                <select id="rateFilter">
+                    <option value="">全部</option>
+                    <option value="1">1%以下</option>
+                    <option value="5">1%-5%</option>
+                    <option value="10">5%-10%</option>
+                    <option value="100">10%以上</option>
+                </select>
+                <label>搜索：</label>
+                <input type="text" id="searchInput" placeholder="输入患者ID/就诊ID/项目编码">
+            </div>
+            <div class="table-container">
+                <table id="diffTable">
+                    <thead>
+                        <tr>
+                            <th>患者ID</th>
+                            <th>就诊ID</th>
+                            <th>项目编码</th>
+                            <th class="text-right">HIS金额</th>
+                            <th class="text-right">医保金额</th>
+                            <th class="text-right">自付金额</th>
+                            <th class="text-right">差异金额</th>
+                            <th class="text-right">差异率</th>
+                            <th>归因类型</th>
+                            <th>置信度</th>
+                            <th>科室</th>
+                        </tr>
+                    </thead>
+                    <tbody id="diffTableBody">
+                        {% for detail in diff_details %}
+                        <tr data-attr-type="{{ detail.attr_type }}"
+                            data-diff-rate="{{ detail.diff_rate }}"
+                            data-search="{{ detail.patient_id }} {{ detail.visit_id }} {{ detail.item_code }}">
+                            <td>{{ detail.patient_id }}</td>
+                            <td>{{ detail.visit_id }}</td>
+                            <td>{{ detail.item_code }}</td>
+                            <td class="text-right">{{ "%.2f"|format(detail.his_amount) if detail.his_amount else '-' }}</td>
+                            <td class="text-right">{{ "%.2f"|format(detail.insurance_amount) if detail.insurance_amount else '-' }}</td>
+                            <td class="text-right">{{ "%.2f"|format(detail.self_pay_amount) if detail.self_pay_amount else '-' }}</td>
+                            <td class="text-right" style="color: #dc3545">{{ "%.2f"|format(detail.diff_amount) if detail.diff_amount else '-' }}</td>
+                            <td class="text-right">{{ "%.2f"|format(detail.diff_rate) if detail.diff_rate else '-' }}%</td>
+                            <td>
+                                {% if detail.attr_type == 'INTERFACE_TRANSLATION_ERROR' %}
+                                <span class="badge badge-interface">{{ detail.attr_type_name }}</span>
+                                {% elif detail.attr_type == 'PLATFORM_CALC_DIFF' %}
+                                <span class="badge badge-platform">{{ detail.attr_type_name }}</span>
+                                {% elif detail.attr_type == 'DATA_ENTRY_ERROR' %}
+                                <span class="badge badge-entry">{{ detail.attr_type_name }}</span>
+                                {% else %}
+                                <span class="badge badge-unknown">{{ detail.attr_type_name }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if detail.attr_confidence == 'HIGH' %}
+                                <span class="badge badge-high">高</span>
+                                {% elif detail.attr_confidence == 'MEDIUM' %}
+                                <span class="badge badge-medium">中</span>
+                                {% elif detail.attr_confidence == 'LOW' %}
+                                <span class="badge badge-low">低</span>
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                            <td>{{ detail.department }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 页脚 -->
+        <div class="footer">
+            <div class="generate-info">报告生成时间：{{ generated_time }}</div>
+            <div>医保三账比对引擎 <span class="version">v1.0</span> | 差异明细 <span class="version">{{ diff_details|length }}</span> 条 | <span class="version">{{ total_anomalies }}</span> 条归因异常</div>
+            <div style="margin-top: 5px; color: #999;">本报告由系统自动生成，仅供内部使用</div>
+        </div>
+    </div>
+
+    <script>
+        // 差异明细数据（用于筛选）
+        const diffDetails = {{ diff_details_json }};
+
+        // 归因类型颜色映射
+        const attributionColors = {
+            'INTERFACE_TRANSLATION_ERROR': '#17a2b8',
+            'PLATFORM_CALC_DIFF': '#007bff',
+            'DATA_ENTRY_ERROR': '#e83e8c',
+            'UNKNOWN': '#6c757d'
+        };
+
+        // 初始化饼图
+        const pieChart = echarts.init(document.getElementById('pieChart'));
+        const pieData = {{ pie_chart_data }};
+        pieChart.setOption({
+            title: {
+                text: '归因类型分布',
+                left: 'center',
+                top: 10,
+                textStyle: {
+                    fontSize: 16,
+                    fontWeight: 'normal'
+                }
+            },
+            tooltip: {
+                trigger: 'item',
+                formatter: '{b}: {c} ({d}%)'
+            },
+            legend: {
+                orient: 'vertical',
+                right: 10,
+                top: 'center'
+            },
+            color: pieData.map(d => d.color),
+            series: [{
+                type: 'pie',
+                radius: ['40%', '70%'],
+                avoidLabelOverlap: false,
+                itemStyle: {
+                    borderRadius: 10,
+                    borderColor: '#fff',
+                    borderWidth: 2
+                },
+                label: {
+                    show: true,
+                    formatter: '{b}: {c}'
+                },
+                data: pieData.map(d => ({
+                    name: d.name,
+                    value: d.value,
+                    itemStyle: { color: d.color }
+                }))
+            }]
+        });
+
+        // 初始化柱状图
+        const barChart = echarts.init(document.getElementById('barChart'));
+        const barData = {{ bar_chart_data }};
+        barChart.setOption({
+            title: {
+                text: '归因类型金额分布',
+                left: 'center',
+                top: 10,
+                textStyle: {
+                    fontSize: 16,
+                    fontWeight: 'normal'
+                }
+            },
+            tooltip: {
+                trigger: 'axis',
+                formatter: '{b}: {c} 元'
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+            },
+            xAxis: {
+                type: 'category',
+                data: barData.map(d => d.name),
+                axisLabel: {
+                    rotate: 0,
+                    fontSize: 11
+                }
+            },
+            yAxis: {
+                type: 'value',
+                name: '金额（元）'
+            },
+            series: [{
+                type: 'bar',
+                data: barData.map(d => ({
+                    value: d.value,
+                    itemStyle: { color: d.color }
+                })),
+                barWidth: '50%',
+                itemStyle: {
+                    borderRadius: [5, 5, 0, 0]
+                }
+            }]
+        });
+
+        // 响应式调整
+        window.addEventListener('resize', function() {
+            pieChart.resize();
+            barChart.resize();
+            if (window.deptChart) deptChart.resize();
+            if (window.drgChart) drgChart.resize();
+        });
+
+        // 多维度统计图表
+        {% if has_statistics %}
+        const deptStats = {{ dept_stats_json }};
+        const drgStats = {{ drg_stats_json }};
+
+        // 科室差异金额柱状图
+        window.deptChart = echarts.init(document.getElementById('deptChart'));
+        deptChart.setOption({
+            title: {
+                text: '科室差异金额分布',
+                left: 'center',
+                top: 10,
+                textStyle: {
+                    fontSize: 16,
+                    fontWeight: 'normal'
+                }
+            },
+            tooltip: {
+                trigger: 'axis',
+                formatter: '{b}: {c} 元'
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+            },
+            xAxis: {
+                type: 'category',
+                data: deptStats.map(d => d.department),
+                axisLabel: {
+                    rotate: 30,
+                    fontSize: 11
+                }
+            },
+            yAxis: {
+                type: 'value',
+                name: '差异金额（元）'
+            },
+            series: [{
+                type: 'bar',
+                data: deptStats.map(d => ({
+                    value: d.total_diff_amount,
+                    itemStyle: {
+                        color: d.anomaly_rate >= 10 ? '#dc3545' : (d.anomaly_rate >= 5 ? '#ffc107' : '#28a745')
+                    }
+                })),
+                barWidth: '50%',
+                itemStyle: {
+                    borderRadius: [5, 5, 0, 0]
+                }
+            }]
+        });
+
+        // DRG差异金额柱状图
+        window.drgChart = echarts.init(document.getElementById('drgChart'));
+        drgChart.setOption({
+            title: {
+                text: 'DRG大类差异金额分布',
+                left: 'center',
+                top: 10,
+                textStyle: {
+                    fontSize: 16,
+                    fontWeight: 'normal'
+                }
+            },
+            tooltip: {
+                trigger: 'axis',
+                formatter: '{b}: {c} 元'
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+            },
+            xAxis: {
+                type: 'category',
+                data: drgStats.map(d => d.drg_code),
+                axisLabel: {
+                    rotate: 30,
+                    fontSize: 11
+                }
+            },
+            yAxis: {
+                type: 'value',
+                name: '差异金额（元）'
+            },
+            series: [{
+                type: 'bar',
+                data: drgStats.map(d => ({
+                    value: d.total_diff_amount,
+                    itemStyle: {
+                        color: d.anomaly_rate >= 10 ? '#dc3545' : (d.anomaly_rate >= 5 ? '#ffc107' : '#28a745')
+                    }
+                })),
+                barWidth: '50%',
+                itemStyle: {
+                    borderRadius: [5, 5, 0, 0]
+                }
+            }]
+        });
+        {% endif %}
+
+        // 表格筛选功能
+        const attrFilter = document.getElementById('attrFilter');
+        const rateFilter = document.getElementById('rateFilter');
+        const searchInput = document.getElementById('searchInput');
+        const tableBody = document.getElementById('diffTableBody');
+
+        function filterTable() {
+            const attrValue = attrFilter.value;
+            const rateValue = parseFloat(rateFilter.value) || Infinity;
+            const searchValue = searchInput.value.toLowerCase();
+
+            const rows = tableBody.getElementsByTagName('tr');
+            for (let row of rows) {
+                const attrType = row.getAttribute('data-attr-type');
+                const diffRate = parseFloat(row.getAttribute('data-diff-rate')) || 0;
+                const searchText = row.getAttribute('data-search').toLowerCase();
+
+                let show = true;
+
+                if (attrValue && attrType !== attrValue) {
+                    show = false;
+                }
+
+                if (diffRate > rateValue) {
+                    show = false;
+                }
+
+                if (searchValue && !searchText.includes(searchValue)) {
+                    show = false;
+                }
+
+                row.style.display = show ? '' : 'none';
+            }
+        }
+
+        attrFilter.addEventListener('change', filterTable);
+        rateFilter.addEventListener('change', filterTable);
+        searchInput.addEventListener('input', filterTable);
+    </script>
+</body>
+</html>

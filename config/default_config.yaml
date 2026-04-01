@@ -1,0 +1,252 @@
+# 医保三账比对系统默认配置
+
+# 字段映射配置
+# 各账本的自定义字段别名到标准字段的映射
+field_mapping:
+  # HIS结算数据字段别名
+  his_aliases:
+    patient_id:
+      - 患者ID
+      - PID
+      - patient_id
+      - patientid
+      - id_card_no
+    visit_id:
+      - 就诊ID
+      - visit_id
+      - visitid
+      - visit_no
+      - serial_no
+    item_code:
+      - 项目编码
+      - item_code
+      - itemid
+      - code
+      - charge_item_code
+    item_name:
+      - 项目名称
+      - item_name
+      - itemname
+      - charge_item_name
+    total_amount:
+      - 总金额
+      - total_amount
+      - total_fee
+      - fee_sum
+      - sum_amount
+    quantity:
+      - 数量
+      - quantity
+      - qty
+      - num
+    unit_price:
+      - 单价
+      - unit_price
+      - price
+      - unitfee
+    amount:
+      - 金额
+      - amount
+      - fee
+      - item_amount
+    department:
+      - 科室
+      - department
+      - dept
+      - dept_name
+    visit_date:
+      - 就诊日期
+      - visit_date
+      - admission_date
+      - in_date
+    drg_code:
+      - DRG编码
+      - drg_code
+      - drg
+      - drg_id
+    drg_name:
+      - DRG名称
+      - drg_name
+    diagnosis:
+      - 诊断
+      - diagnosis
+      - diagnosis_name
+      - icd_name
+    operator:
+      - 操作员
+      - operator
+      - oper
+      - handled_by
+
+  # 医保平台回传数据字段别名
+  insurance_aliases:
+    patient_id:
+      - 患者ID
+      - PID
+      - patient_id
+      - idno
+    visit_id:
+      - 就诊ID
+      - visit_id
+      - jzzid
+      - serial_no
+    item_code:
+      - 项目编码
+      - item_code
+      - yb_code
+      - insurance_item_code
+    item_name:
+      - 项目名称
+      - item_name
+      - yb_item_name
+    total_amount:
+      - 总金额
+      - total_amount
+      - yb_total_fee
+      - settlement_amount
+    quantity:
+      - 数量
+      - quantity
+      - qty
+    unit_price:
+      - 单价
+      - unit_price
+      - yb_price
+    amount:
+      - 金额
+      - amount
+      - yb_amount
+    department:
+      - 科室
+      - department
+      - dept_name
+      - yb_dept
+    visit_date:
+      - 就诊日期
+      - visit_date
+      - treatment_date
+    drg_code:
+      - DRG编码
+      - drg_code
+      - yb_drg
+    drg_name:
+      - DRG名称
+      - drg_name
+      - yb_drg_name
+    diagnosis:
+      - 诊断
+      - diagnosis
+      - yb_diagnosis
+    insurance_pay_amount:
+      - 医保支付金额
+      - insurance_pay_amount
+      - fund_payment
+      - yb_payment
+    self_pay_amount:
+      - 自付金额
+      - self_pay_amount
+      - personal_payment
+
+  # 科室自付记录字段别名
+  selfpay_aliases:
+    patient_id:
+      - 患者ID
+      - PID
+      - patient_id
+    visit_id:
+      - 就诊ID
+      - visit_id
+      - visit_no
+    item_code:
+      - 项目编码
+      - item_code
+      - self_item_code
+    item_name:
+      - 项目名称
+      - item_name
+      - self_item_name
+    total_amount:
+      - 自付金额
+      - self_pay_amount
+      - self_total
+      - total_fee
+    quantity:
+      - 数量
+      - quantity
+      - qty
+    unit_price:
+      - 单价
+      - unit_price
+      - price
+    amount:
+      - 金额
+      - amount
+      - self_amount
+    department:
+      - 科室
+      - department
+      - dept
+    visit_date:
+      - 就诊日期
+      - visit_date
+      - self_date
+    operator:
+      - 操作员
+      - operator
+      - oper
+
+# 归因规则配置
+attribution_rules:
+  # 接口翻译错误相关
+  interface_error_name_match_threshold: 0.8   # 项目名称相似度阈值（0-1）
+  interface_error_code_length_diff_max: 5      # 编码长度差异最大值
+
+  # 平台计算差异相关
+  platform_calc_diff_rate_min: 0.1            # 最小差异率(%)认定为平台计算差异
+  platform_calc_diff_rate_max: 5.0            # 最大差异率(%)
+  rounding_issue_values:                     # 常见舍入误差值
+    - 0.01
+    - 0.02
+    - 0.05
+    - 0.10
+    - 0.50
+    - 1.00
+
+  # 录入失误相关
+  data_entry_error_rate_min: 5.0             # 最小差异率(%)认定为录入失误
+  entry_error_10x_threshold: 9.5             # 10倍关系判定阈值（ratio在此范围内视为10倍）
+  entry_error_100x_threshold: 95.0           # 100倍关系判定阈值
+
+  # 未知原因
+  unknown_confidence_threshold: 100.0         # 金额大于此值时给中等置信度，否则低置信度
+
+# 比对配置
+comparison:
+  # 比对键字段（用于关联三条账的记录）
+  key_fields:
+    - patient_id
+    - visit_id
+    - item_code
+
+  # 差异率阈值
+  suspicious_diff_rate: 0.1                  # 可疑差异率(%)，超过此值标记为可疑
+  major_diff_rate: 1.0                       # 重大差异率(%)，超过此值标记为重大差异
+
+  # 金额精度
+  amount_precision: 2                        # 金额保留小数位数
+
+# 输出格式配置
+output:
+  # 报告标题
+  report_title: "医保三账不合归因分析报告"
+
+  # 输出路径
+  output_dir: "output"
+
+  # 是否包含详细数据
+  include_details: true
+
+  # CLI输出配置
+  cli_format: "table"                        # table 或 csv
+  cli_verbose: false
+  cli_color: true
